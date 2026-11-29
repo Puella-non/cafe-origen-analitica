@@ -40,4 +40,15 @@ for (const n of [1000, 2000, 4000, 8000, 16000]) {
   console.timeEnd(`n = ${n}`);
 }
 
+// Tiempo de las funciones lineales con n = 100000 (base para proyectar)
+const grandes = generarVentas(100000);
+const base = require("./analitica");
+for (const nombre of ["totalVendido", "unidadesVendidas", "ticketPromedio", "ventaMayor", "totalPorCiudad", "unidadesPorProducto", "ventasDelDia"]) {
+  console.time(nombre);
+  base[nombre](grandes, "2026-09-05");   // el 2º argumento solo lo usa ventasDelDia
+  console.timeEnd(nombre);
+}
+console.time("topProductosPorValor");
+base.topProductosPorValor(grandes, 3);
+console.timeEnd("topProductosPorValor");
 
