@@ -1,6 +1,6 @@
 const { generarVentas } = require("./generador");
 const f = require("./instrumentadas");
-const { clientesRecurrentes } = require("./recurrentes");
+const { clientesRecurrentes, clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap} = require("./recurrentes");
 
 const funciones = ["totalVendido", "totalPorCiudad", "ventaMayor", "primeraVenta"];
 const tamanos = [100, 1000, 10000, 100000];
@@ -52,3 +52,28 @@ console.time("topProductosPorValor");
 base.topProductosPorValor(grandes, 3);
 console.timeEnd("topProductosPorValor");
 
+const datos = require("./datos");
+console.log(clientesRecurrentesSet(datos));
+console.log(comprasPorCliente(datos));
+console.log(clientesRecurrentesMap(datos));
+
+// Tiempo de las tres versiones de clientes recurrentes
+console.log("\nTiempo de clientes recurrentes");
+for (const n of [1000, 10000, 100000]) {
+  const datos = generarVentas(n);
+  console.log(`--- n = ${n} ---`);
+
+  if (n <= 10000) {
+    console.time("original");
+    clientesRecurrentes(datos);
+    console.timeEnd("original");
+  }
+
+  console.time("Set");
+  clientesRecurrentesSet(datos);
+  console.timeEnd("Set");
+
+  console.time("Map");
+  clientesRecurrentesMap(datos);
+  console.timeEnd("Map");
+}

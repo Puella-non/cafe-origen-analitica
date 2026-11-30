@@ -1,6 +1,7 @@
 const ventas = require("./datos");
 const funciones = require("./analitica");
 const { generarVentas } = require("./generador");
+const { clientesRecurrentes, clientesRecurrentesSet, clientesRecurrentesMap } = require("./recurrentes");
 
 function comparar(nombre, resultadoCiclo, resultadoMetodo) {
   const estado = resultadoCiclo === resultadoMetodo ? "OK" : "DIFERENTE";
@@ -45,4 +46,22 @@ for (const ciudad of ["Medellín", "Bogotá", "Cali", "Pereira"]) {
     funciones.totalCiudadCadena(grandes, ciudad),
     funciones.totalCiudadUnaPasada(grandes, ciudad)
   );
+}
+
+// Las tres versiones de clientes recurrentes, con resultados ordenados
+const texto = (arr) => [...arr].sort().join(",");
+
+const conjuntos = [
+  { etiqueta: "Día 1 (12 ventas)", datos: ventas },
+  { etiqueta: "5.000 generadas", datos: generarVentas(5000) },
+];
+
+for (const caso of conjuntos) {
+  console.log(`--- Recurrentes: ${caso.etiqueta} ---`);
+  const original = texto(clientesRecurrentes(caso.datos));
+  const conSet = texto(clientesRecurrentesSet(caso.datos));
+  const conMap = texto(clientesRecurrentesMap(caso.datos));
+  const cantidad = original === "" ? 0 : original.split(",").length;
+  console.log(`original vs Set: ${original === conSet ? "OK" : "DIFERENTE"} (${cantidad} clientes)`);
+  console.log(`original vs Map: ${original === conMap ? "OK" : "DIFERENTE"} (${cantidad} clientes)`);
 }

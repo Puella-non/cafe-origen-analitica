@@ -435,3 +435,56 @@ n = ventas. Se cuenta solo la memoria extra, sin contar el arreglo de entrada.
 **Por qué (legibilidad):** la cadena se lee un poco más fácil, porque cada paso tiene un nombre (`map`, `filter`, `reduce`). Pero la versión de una pasada también es corta y clara: son 4 líneas, y con un comentario se entiende igual. La ganancia de la cadena en lectura es pequeña y el costo en memoria es real.
 
 **Qué hago con la otra:** `totalCiudadCadena` se queda solo como referencia para comparar en `verificar.js`, y no se usa en el reporte.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Optimización de clientes recurrentes: método de resolución
+
+### 1. Entender
+- **Entrada:** arreglo de ventas, cada una con `cliente`.
+- **Salida:** arreglo con los clientes que aparecen en más de una venta, sin repetirlos.
+- **Restricciones:** menos de 1 segundo con 100.000 ventas; no modificar `ventas`.
+
+### 2. Ejemplos y casos borde
+| Entrada (clientes) | Salida |
+|---|---|
+| [C01, C02, C01, C03, C02] | [C01, C02] |
+| [] | [] |
+| [C01] | [] |
+| [C01, C02, C03] | [] |
+| [C01, C01, C01] | [C01] |
+
+### 3. Fuerza bruta
+Compara cada venta con todas las siguientes (dos ciclos) y usa `includes` para no repetir clientes.
+- Tiempo: O(n²). Con 100.000 ventas tardó 90 s.
+- Espacio: O(c), con c = clientes recurrentes.
+
+### 4. Idea de optimización
+Recorrer las ventas una sola vez y llevar una libreta (objeto) con cuántas veces compró cada cliente. Los recurrentes son los que tienen más de 1 compra.
+- Tiempo esperado: O(n).
+- Espacio esperado: O(k), con k = clientes distintos.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Verificación de las tres versiones de clientes recurrentes
+
+Comparé `clientesRecurrentes` (original), `clientesRecurrentesSet` y `clientesRecurrentesMap` con los datos del Día 1 y con 5.000 ventas generadas, ordenando los resultados antes de comparar.
+
+Resultado: OK en todos los casos. Con el Día 1 las tres devuelven C01, C02 y C03. Con 5.000 ventas devuelven la misma lista de clientes.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+## Medición de las tres versiones de clientes recurrentes
+
+| n | Original | Set | Map |
+|---|---|---|---|
+| 1.000 | 5,80 ms | 0,36 ms | 0,30 ms |
+| 10.000 | 733,20 ms | 3,30 ms | 3,27 ms |
+| 100.000 | no se midió (≈ 90 s, medido antes) | 30,56 ms | 32,64 ms |
+
+La original no se midió con 100.000 porque tarda más de un minuto.
+
+Con cada multiplicación de n por 10, la original tarda unas 100 veces más (O(n²)), mientras que Set y Map tardan unas 10 veces más (O(n)). Con 100.000 ventas, Set y Map tardan cerca de 30 ms, así que cumplen la exigencia del marketplace (menos de 1 segundo). Set y Map tienen tiempos casi iguales.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Intercambio entre tiempo y memoria
+
+Se ganó tiempo: la original era O(n²) y Set/Map son O(n). Con 100.000 ventas pasó de unos 90 s a unos 30 ms.
+
+Se pagó memoria: Set y Map guardan todos los clientes distintos (O(k)), y la original solo guardaba los recurrentes (O(c)).
+
+Vale la pena: la memoria extra es pequeña (unos 33.000 clientes con 100.000 ventas) y el reporte pasa de minutos a milisegundos.

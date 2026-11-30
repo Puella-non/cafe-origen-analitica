@@ -107,3 +107,5 @@ Método: las funciones lineales (O(n)) tardan 10 veces más cuando n se multipli
 - Con 100.000 ventas pasaría de 90 s a una fracción de segundo.
 
 **Cómo comprobaré que sirvió:** la nueva versión debe devolver los mismos clientes (C01, C02 y C03 con los datos del Día 1) y se medirá con los mismos tamaños (1.000 a 16.000 y 100.000), esperando que al duplicar n el tiempo también se duplique, no se cuadruplique.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
