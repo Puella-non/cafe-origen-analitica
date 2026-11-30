@@ -488,3 +488,34 @@ Se ganó tiempo: la original era O(n²) y Set/Map son O(n). Con 100.000 ventas p
 Se pagó memoria: Set y Map guardan todos los clientes distintos (O(k)), y la original solo guardaba los recurrentes (O(c)).
 
 Vale la pena: la memoria extra es pequeña (unos 33.000 clientes con 100.000 ventas) y el reporte pasa de minutos a milisegundos.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Pruebas de comboRegaloMap
+
+| Valor | Resultado (Map) | Resultado (fuerza bruta) |
+|---|---|---|
+| 87.000 | Origen Huila 500 g + Origen Sierra 500 g | igual |
+| 61.000 | Origen Nariño 250 g + Taza de cerámica | igual |
+| 1.000 (sin combinación) | null | null |
+
+### Traza para 87.000
+
+| Paso | Producto | Precio | Complemento (87.000 − precio) | ¿Está en el Map? | Map después |
+|---|---|---|---|---|---|
+| 1 | Origen Nariño 250 g | 26.000 | 61.000 | No | {26.000} |
+| 2 | Origen Huila 500 g | 42.000 | 45.000 | No | {26.000, 42.000} |
+| 3 | Origen Sierra 500 g | 45.000 | 42.000 | Sí (Origen Huila 500 g) | termina |
+
+Resultado: [Origen Huila 500 g, Origen Sierra 500 g]. Se encontró en el paso 3, sin revisar el resto del catálogo.
+------------------------------------------------------------------------------------------------------------------------------------------------
+## Complejidad de las tres funciones
+
+n = ventas (o productos del catálogo en `comboRegalo`). k = clientes distintos. g = pares ciudad-producto distintos.
+
+| Función | Tiempo | Espacio | Por qué |
+|---|---|---|---|
+| comboRegaloMap | O(n) | O(n) | Un ciclo; `has` y `set` cuestan un paso. El Map guarda los precios vistos. (La fuerza bruta era O(n²) en tiempo y O(1) en espacio) |
+| productoEstrellaPorCiudad | O(n) | O(g) | Un ciclo para contar y luego se recorren los conteos (a lo sumo n). Los Map guardan cada par ciudad-producto |
+| primerClienteUnico | O(n) | O(k) | Dos recorridos (2n, que es O(n)). El Map guarda un conteo por cliente |
+
+Las tres son lineales en tiempo. Gastan memoria extra (Map) a cambio de no repetir búsquedas.
+-------------------------------------------------------------------------------------------------------------------------------------------------

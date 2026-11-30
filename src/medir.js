@@ -54,6 +54,7 @@ console.timeEnd("topProductosPorValor");
 
 const datos = require("./datos");
 console.log(clientesRecurrentesSet(datos));
+console.log("Clientes distintos:", comprasPorCliente(datos).size);
 console.log(comprasPorCliente(datos));
 console.log(clientesRecurrentesMap(datos));
 

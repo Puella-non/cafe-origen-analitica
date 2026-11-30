@@ -28,7 +28,11 @@ function clientesRecurrentesSet(ventas) {
 function comprasPorCliente(ventas) {
   const compras = new Map();
   for (const v of ventas) {
-    compras.set(v.cliente, (compras.get(v.cliente) || 0) + 1);
+    if (compras.has(v.cliente)) {
+      compras.set(v.cliente, compras.get(v.cliente) + 1);
+    } else {
+      compras.set(v.cliente, 1);
+    }
   }
   return compras;
 }
