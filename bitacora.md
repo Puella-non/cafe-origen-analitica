@@ -611,3 +611,7 @@ n = días (o productos del catálogo en `parMasCercano`); k = tamaño de la vent
 Con 100.000 ventas, el reporte v0.1 tardó 1 min 26 s y el v1.0 tarda unos 150 ms (unas 575 veces más rápido), así que cumple la exigencia del marketplace (menos de 1 segundo).
 
 Método usado en cada optimización: entender, ejemplos, fuerza bruta y su complejidad, identificar el trabajo repetido, guardar esa información, implementar, verificar que dé el mismo resultado y medir.
+
+## Lanzamiento v1.0
+
+Commit "Lanzamiento v1.0" y etiqueta `v1.0` subidos al repositorio. Clonado en una carpeta nueva: `node src/reporte.js`, `node src/reporte.js 100000` y `node src/verificar.js` funcionan sin errores ni instalación adicional.
