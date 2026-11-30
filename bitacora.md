@@ -580,3 +580,34 @@ n = días (o productos del catálogo en `parMasCercano`); k = tamaño de la vent
 **Costo de ordenar:** en `parMasCercano` los dos punteros hacen como máximo n pasos (O(n)), pero antes hay que ordenar el catálogo, y eso cuesta O(n log n). Como n log n crece más que n, el total es O(n log n). La copia `[...catalogo]` agrega O(n) de memoria.
 
 --------------------------------------------------------------------------------------------------------------------------------------------------
+## Cierre de la bitácora: resumen de la semana
+
+### Qué construí en cada MiniReto
+
+| MiniReto | Qué construí |
+|---|---|
+| Día 1: Base del motor | Datos de ventas, diccionario de datos y casos borde. Funciones de totales, unidades, ticket promedio, venta mayor y ventas por ciudad, en versión con ciclo y con métodos (`map`, `filter`, `reduce`). `verificar.js` para comparar ambas. |
+| Día 1: Reporte y depuración | `reporte.js` con formato en pesos, `ventasDelDia`, y documentación de los dos errores de la gerente (Bogotá duplicada y NaN). README. |
+| Día 2: Medir el crecimiento | `generador.js`, funciones instrumentadas y `medir.js`. Predicción y medición de O(1), O(n) y O(n²) con `clientesRecurrentes`. Traza, tiempos y estimación para 1.000.000 de ventas. |
+| Día 2: Memoria | Cadena de métodos vs recorrido único (`totalCiudadCadena` y `totalCiudadUnaPasada`), complejidad espacial, `RENDIMIENTO.md` con riesgos y plan de optimización. |
+| Día 3: Clientes recurrentes | Versiones con Set y con Map. Pasó de 90 s a unos 30 ms con 100.000 ventas. |
+| Día 3: Catálogo | `catalogo.js`, `comboRegalo` (fuerza bruta y con Map), `productoEstrellaPorCiudad` y `primerClienteUnico`. |
+| Día 4: Ventana y punteros | `mejorSemanaBruta`, `mejorSemana` (ventana deslizante) y `parMasCercano` (dos punteros). |
+| Día 5: Entrega | `reporte.js` v1.0 con nueve secciones, opción `node src/reporte.js 100000`, comparación v0.1 vs v1.0, `RENDIMIENTO.md` y README completos. |
+
+### Estrategia de resolución en cada optimización
+
+| Optimización | Fuerza bruta | Qué trabajo se repetía | Estrategia aplicada | Resultado |
+|---|---|---|---|---|
+| Clientes recurrentes | Doble ciclo + `includes`: O(n²) | Buscar al mismo cliente una y otra vez | Set y Map para recordar lo ya visto | O(n); 90 s a 30 ms con 100.000 ventas |
+| Combo de regalo | Probar todos los pares: O(n²) | Comparar cada producto con todos los demás | Map de precios vistos: buscar el complemento (valor − precio) | O(n) |
+| Producto estrella | Contar de nuevo para cada ciudad | Recorrer las ventas varias veces | Conteo de frecuencias con un Map por ciudad | O(n) |
+| Cliente para cupón | Contar a cada cliente recorriendo todo | Volver a buscar cuántas veces aparece cada uno | Dos recorridos: contar con Map y luego buscar el primero con 1 compra | O(n) |
+| Mejor semana | Sumar cada bloque de 7 días desde cero: O(n · k) | Volver a sumar días que ya estaban sumados | Ventana deslizante: suma el día que entra y resta el que sale | O(n) |
+| Par más cercano | Probar todos los pares: O(n²) | Probar combinaciones que ya no pueden servir | Ordenar y usar dos punteros | O(n log n), por el orden |
+
+### Resultado final
+
+Con 100.000 ventas, el reporte v0.1 tardó 1 min 26 s y el v1.0 tarda unos 150 ms (unas 575 veces más rápido), así que cumple la exigencia del marketplace (menos de 1 segundo).
+
+Método usado en cada optimización: entender, ejemplos, fuerza bruta y su complejidad, identificar el trabajo repetido, guardar esa información, implementar, verificar que dé el mismo resultado y medir.

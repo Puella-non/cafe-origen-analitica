@@ -1,7 +1,9 @@
 const { generarVentas } = require("./generador");
 const f = require("./instrumentadas");
 const { clientesRecurrentes, clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap} = require("./recurrentes");
-const { mejorSemanaBruta, mejorSemana } = require("./optimizadas");
+const { mejorSemanaBruta, mejorSemana, comboRegaloMap, productoEstrellaPorCiudad, primerClienteUnico } = require("./optimizadas");
+const an = require("./analitica");
+const catalogo = require("./catalogo");
 
 const funciones = ["totalVendido", "totalPorCiudad", "ventaMayor", "primeraVenta"];
 const tamanos = [100, 1000, 10000, 100000];
@@ -88,3 +90,45 @@ console.timeEnd("mejorSemanaBruta");
 console.time("mejorSemana");
 mejorSemana(dias100k, 7);
 console.timeEnd("mejorSemana");
+
+// Comparación del reporte completo: v0.1 vs v1.0
+const diarias = [320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+  480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+  710, 380, 360, 440, 500, 590, 650, 720, 400, 370];
+
+function calculosBase(ventas) {
+  an.totalVendido(ventas);
+  an.unidadesVendidas(ventas);
+  an.ticketPromedio(ventas);
+  an.ventaMayor(ventas);
+  an.totalPorCiudad(ventas);
+  an.unidadesPorProducto(ventas);
+  an.topProductosPorValor(ventas, 3);
+  an.ventasDelDia(ventas, "2026-09-05");
+  an.ventasDelDia(ventas, "2026-09-07");
+}
+
+function reporteV01(ventas) {
+  calculosBase(ventas);
+  clientesRecurrentes(ventas);          
+}
+
+function reporteV10(ventas) {
+  calculosBase(ventas);
+  clientesRecurrentesSet(ventas);      
+  productoEstrellaPorCiudad(ventas);
+  comboRegaloMap(catalogo, 87000);
+  primerClienteUnico(ventas);
+  mejorSemana(diarias, 7);
+}
+
+console.log("\nReporte completo: v0.1 vs v1.0");
+for (const n of [10000, 100000]) {
+  const ventasN = generarVentas(n);
+  console.time(`v0.1 n = ${n}`);
+  reporteV01(ventasN);
+  console.timeEnd(`v0.1 n = ${n}`);
+  console.time(`v1.0 n = ${n}`);
+  reporteV10(ventasN);
+  console.timeEnd(`v1.0 n = ${n}`);
+}

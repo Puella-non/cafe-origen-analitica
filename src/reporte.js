@@ -1,5 +1,14 @@
 const ventas = require("./datos");
 const f = require("./analitica");
+const { generarVentas } = require("./generador");
+
+const catalogo = require("./catalogo");
+const { clientesRecurrentesSet } = require("./recurrentes");
+const { comboRegaloMap, productoEstrellaPorCiudad, primerClienteUnico, mejorSemana } = require("./optimizadas");
+
+const ventasDiarias = [320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+  480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+  710, 380, 360, 440, 500, 590, 650, 720, 400, 370];
 
 const ANCHO = 46;
 
@@ -68,9 +77,39 @@ function reporte(datos) {
     console.log(fila(`${i + 1}. ${producto}`, moneda(valor)));
   });
 
+  titulo("5. CLIENTES RECURRENTES");
+  const recurrentes = clientesRecurrentesSet(datos);
+  console.log(fila("Cantidad", recurrentes.length));
+
+  titulo("6. PRODUCTO ESTRELLA POR CIUDAD");
+  const estrellas = Object.entries(productoEstrellaPorCiudad(datos));
+  if (estrellas.length === 0) console.log("Sin ventas");
+  for (const [ciudad, producto] of estrellas) {
+    console.log(fila(ciudad, producto));
+  }
+
+  titulo("7. COMBO DE REGALO ($87.000)");
+  const combo = comboRegaloMap(catalogo, 87000);
+  console.log(combo ? combo.join(" + ") : "No hay combinación posible");
+
+  titulo("8. CLIENTE PARA CUPÓN DE REGRESO");
+  const cupon = primerClienteUnico(datos);
+  console.log(cupon ? cupon : "Todos los clientes repiten");
+
+  titulo("9. MEJOR SEMANA DE SEPTIEMBRE");
+  const semana = mejorSemana(ventasDiarias, 7);
+  console.log(fila("Días", `${semana.inicio + 1} al ${semana.inicio + 7}`));
+  console.log(fila("Total", moneda(semana.total * 1000)));
+
   resumenDia(datos, "2026-09-05"); // día con ventas
   resumenDia(datos, "2026-09-07"); // día sin ventas
   console.log("");
 }
 
-reporte(ventas);
+const n = Number(process.argv[2]);  
+
+if (n > 0) {
+  reporte(generarVentas(n));  
+} else {
+  reporte(ventas);             
+}

@@ -1,6 +1,6 @@
-# Rendimiento del motor de analítica (v0.1)
+# Rendimiento del motor de analítica (v1.0)
 
-n = número de ventas. p = productos distintos (5). c = clientes recurrentes.
+n = número de ventas (o de productos/días según la función). p = productos distintos (5). c = clientes recurrentes. k = clientes distintos (en `mejorSemana`, k = tamaño de la ventana). g = pares ciudad-producto distintos.
 Espacio = memoria extra, sin contar el arreglo de entrada.
 
 **Columna "Con 10.000 ventas":** *(medido)* sale de `node src/medir`; *(calculado)* sale de leer el código.
@@ -23,7 +23,17 @@ Espacio = memoria extra, sin contar el arreglo de entrada.
 | ventasOrdenadasPorValor | Ventas de mayor a menor valor | O(n log n) | O(n) | Copia el arreglo y lo ordena | ≈ 130.000 pasos (calculado) |
 | ventasDelDia | Ventas de una fecha | O(n) | O(n) | `filter` crea un arreglo nuevo | 10.000 pasos (calculado) |
 | primeraVenta | Devuelve la primera venta | O(1) | O(1) | No tiene ciclo; solo mira la posición 0 | 1 operación (medido) |
-| clientesRecurrentes | Clientes que compran más de una vez | O(n²) | O(c) | Ciclo dentro de ciclo; `includes` recorre otra lista | 49.995.000 comparaciones (calculado); ≈ 0,8 s (estimado) |
+| clientesRecurrentes | Clientes que compran más de una vez | O(n²) | O(c) | Ciclo dentro de ciclo; `includes` recorre otra lista | 49.995.000 comparaciones (calculado); ≈ 0,7 s (medido) |
+| clientesRecurrentesSet | Clientes recurrentes con dos Set (vistos y recurrentes) | O(n) | O(k) | Un ciclo; `has` y `add` cuestan un paso | 10.000 pasos; 3,3 ms (medido) |
+| comprasPorCliente | Cuántas compras hizo cada cliente (Map) | O(n) | O(k) | Un ciclo; `has`, `get` y `set` cuestan un paso | 10.000 pasos (calculado) |
+| clientesRecurrentesMap | Clientes recurrentes a partir del Map | O(n) | O(k) | Un ciclo para contar y otro sobre el Map (k ≤ n) | 10.000 pasos; 3,3 ms (medido) |
+| comboRegalo | Dos productos que suman el valor (fuerza bruta) | O(n²) | O(1) | Dos ciclos anidados sobre el catálogo. n = productos | 8 productos: 28 comparaciones (calculado) |
+| comboRegaloMap | Dos productos que suman el valor (Map) | O(n) | O(n) | Un ciclo; busca el complemento con `has`. Guarda los precios vistos | 8 productos: máximo 8 pasos (calculado) |
+| productoEstrellaPorCiudad | Producto más frecuente de cada ciudad | O(n) | O(g) | Un ciclo para contar y luego se recorren los conteos | 10.000 pasos (calculado) |
+| primerClienteUnico | Primer cliente que compró una sola vez | O(n) | O(k) | Dos recorridos (2n) y un Map de conteos | 20.000 pasos (calculado) |
+| mejorSemanaBruta | Mejor bloque de k días (suma cada bloque desde cero) | O(n · k) | O(1) | Cada bloque suma k días. n = días | 3,9 ms con 100.000 días y k = 7 (medido) |
+| mejorSemana | Mejor bloque de k días (ventana deslizante) | O(n) | O(1) | Suma la primera ventana; luego suma el que entra y resta el que sale | 3,0 ms con 100.000 días y k = 7 (medido) |
+| parMasCercano | Par de productos con la mayor suma sin pasar el presupuesto | O(n log n) | O(n) | Ordenar cuesta O(n log n); los dos punteros solo O(n). Copia el catálogo | 8 productos: ordenar y máximo 7 pasos (calculado) |
 
 \* Es O(1) porque las ciudades y los productos son pocos y fijos. Si cada venta tuviera un grupo distinto, sería O(n).
 
@@ -109,3 +119,11 @@ Método: las funciones lineales (O(n)) tardan 10 veces más cuando n se multipli
 **Cómo comprobaré que sirvió:** la nueva versión debe devolver los mismos clientes (C01, C02 y C03 con los datos del Día 1) y se medirá con los mismos tamaños (1.000 a 16.000 y 100.000), esperando que al duplicar n el tiempo también se duplique, no se cuadruplique.
 --------------------------------------------------------------------------------------------------------------------------------------------------
 
+## Comparación v0.1 vs v1.0 (reporte completo)
+
+| Ventas | v0.1 | v1.0 | Mejora |
+|---|---|---|---|
+| 10.000 | 741,50 ms | 16,65 ms | ≈ 45 veces |
+| 100.000 | 86.322 ms (1 min 26 s) | 150,26 ms | ≈ 575 veces |
+
+La v0.1 usa `clientesRecurrentes` por fuerza bruta (O(n²)). La v1.0 la reemplaza por la versión con Set (O(n)) y además calcula cuatro análisis nuevos (estrella por ciudad, combo de regalo, cupón y mejor semana). Aun así es mucho más rápida: con 100.000 ventas tarda 150 ms, menos de 1 segundo, como exige el marketplace.
