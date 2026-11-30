@@ -519,3 +519,64 @@ n = ventas (o productos del catálogo en `comboRegalo`). k = clientes distintos.
 
 Las tres son lineales en tiempo. Gastan memoria extra (Map) a cambio de no repetir búsquedas.
 -------------------------------------------------------------------------------------------------------------------------------------------------
+## Las tres primeras posiciones de la ventana (k = 7)
+
+| Posición | Días | Sale | Entra | Total |
+|---|---|---|---|---|
+| 0 | 1 a 7 | (primera ventana) | | 3230 |
+| 1 | 2 a 8 | 320 | 300 | 3210 |
+| 2 | 3 a 9 | 410 | 290 | 3090 |
+
+Posición 0: 320 + 410 + 280 + 390 + 510 + 620 + 700 = 3230. Después, cada total es el anterior menos el día que sale más el día que entra.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Comprobación y tiempos: mejorSemanaBruta vs mejorSemana
+
+Las dos versiones coinciden con septiembre (inicia el día 24, total 3.670) y con 100.000 días al azar (OK).
+
+| Versión | Tiempo con 100.000 días (k = 7) |
+|---|---|
+| Fuerza bruta | 3,88 ms |
+| Ventana deslizante | 2,92 ms |
+
+La bruta hace unas n · k sumas y la deslizante unas n. Con k = 7 la diferencia es pequeña; crecería si k fuera grande.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Pruebas de parMasCercano
+
+| Presupuesto | Resultado | Suma |
+|---|---|---|
+| 100.000 | Filtros de papel x100 + Origen Huila 1 kg | 97.000 |
+| 140.000 | Origen Sierra 500 g + Prensa francesa | 140.000 |
+| 40.000 (sin solución) | null | |
+
+Con 40.000 no hay solución porque el par más barato (18.000 + 26.000 = 44.000) ya se pasa.
+
+### Traza de los punteros para 100.000
+
+Catálogo ordenado (miles): 0 = 18, 1 = 26, 2 = 35, 3 = 42, 4 = 45, 5 = 79, 6 = 95, 7 = 120.
+
+| Paso | izq | der | Suma | ¿Cabe? | Mejor hasta ahora | Acción |
+|---|---|---|---|---|---|---|
+| 1 | 0 (18) | 7 (120) | 138 | No | | der baja |
+| 2 | 0 (18) | 6 (95) | 113 | No | | der baja |
+| 3 | 0 (18) | 5 (79) | 97 | Sí | 97 | izq sube |
+| 4 | 1 (26) | 5 (79) | 105 | No | 97 | der baja |
+| 5 | 1 (26) | 4 (45) | 71 | Sí, menor | 97 | izq sube |
+| 6 | 2 (35) | 4 (45) | 80 | Sí, menor | 97 | izq sube |
+| 7 | 3 (42) | 4 (45) | 87 | Sí, menor | 97 | izq sube |
+| 8 | 4 (45) | 4 (45) | | | 97 | izq = der, termina |
+
+Resultado: 18.000 + 79.000 = 97.000.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+## Complejidad de las funciones
+
+n = días (o productos del catálogo en `parMasCercano`); k = tamaño de la ventana.
+
+| Función | Tiempo | Espacio | Por qué |
+|---|---|---|---|
+| mejorSemanaBruta | O(n · k) | O(1) | Cada bloque suma k días desde cero |
+| mejorSemana | O(n) | O(1) | Una suma inicial y luego suma el que entra y resta el que sale |
+| parMasCercano | O(n log n) | O(n) | Ordenar cuesta O(n log n); los dos punteros solo O(n) |
+
+**Costo de ordenar:** en `parMasCercano` los dos punteros hacen como máximo n pasos (O(n)), pero antes hay que ordenar el catálogo, y eso cuesta O(n log n). Como n log n crece más que n, el total es O(n log n). La copia `[...catalogo]` agrega O(n) de memoria.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------

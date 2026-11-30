@@ -71,4 +71,65 @@ function primerClienteUnico(ventas) {
   return null;   // nadie compró una sola vez
 }
 
-module.exports = { comboRegalo, comboRegaloMap, productoEstrellaPorCiudad, primerClienteUnico };
+// Fuerza bruta: suma cada bloque de k días desde cero
+function mejorSemanaBruta(dias, k) {
+  if (k <= 0 || dias.length < k) return null;   // no hay bloque posible
+  let mejorTotal = -Infinity;
+  let mejorInicio = -1;
+  for (let i = 0; i <= dias.length - k; i++) {
+    let suma = 0;
+    for (let j = i; j < i + k; j++) {
+      suma += dias[j];
+    }
+    if (suma > mejorTotal) {
+      mejorTotal = suma;
+      mejorInicio = i;
+    }
+  }
+  return { inicio: mejorInicio, total: mejorTotal };
+}
+
+// Ventana deslizante: calcula la primera ventana y luego suma el que entra y resta el que sale
+function mejorSemana(dias, k) {
+  if (k <= 0 || dias.length < k) return null;
+
+  let suma = 0;
+  for (let i = 0; i < k; i++) suma += dias[i];   // primera ventana
+
+  let mejorTotal = suma;
+  let mejorInicio = 0;
+
+  for (let i = k; i < dias.length; i++) {
+    suma += dias[i] - dias[i - k];               // entra dias[i], sale dias[i - k]
+    if (suma > mejorTotal) {
+      mejorTotal = suma;
+      mejorInicio = i - k + 1;                   // la ventana actual empieza aquí
+    }
+  }
+  return { inicio: mejorInicio, total: mejorTotal };
+}
+
+// Dos punteros: el par con la mayor suma que no supere el presupuesto
+function parMasCercano(catalogo, presupuesto) {
+  const ordenado = [...catalogo].sort((a, b) => a.precio - b.precio);
+  let izq = 0;
+  let der = ordenado.length - 1;
+  let mejor = null;
+  let mejorSuma = -Infinity;
+
+  while (izq < der) {
+    const suma = ordenado[izq].precio + ordenado[der].precio;
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejor = [ordenado[izq].producto, ordenado[der].producto];
+      }
+      izq++;      
+    } else {
+      der--;     
+    }
+  }
+  return mejor === null ? null : { productos: mejor, suma: mejorSuma };
+}
+
+module.exports = { comboRegalo, comboRegaloMap, productoEstrellaPorCiudad, primerClienteUnico, mejorSemanaBruta, mejorSemana, parMasCercano };

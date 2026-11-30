@@ -1,6 +1,7 @@
 const { generarVentas } = require("./generador");
 const f = require("./instrumentadas");
 const { clientesRecurrentes, clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap} = require("./recurrentes");
+const { mejorSemanaBruta, mejorSemana } = require("./optimizadas");
 
 const funciones = ["totalVendido", "totalPorCiudad", "ventaMayor", "primeraVenta"];
 const tamanos = [100, 1000, 10000, 100000];
@@ -78,3 +79,12 @@ for (const n of [1000, 10000, 100000]) {
   clientesRecurrentesMap(datos);
   console.timeEnd("Map");
 }
+
+// Tiempo: bruta vs ventana deslizante con 100.000 días
+const dias100k = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000) + 100);
+console.time("mejorSemanaBruta");
+mejorSemanaBruta(dias100k, 7);
+console.timeEnd("mejorSemanaBruta");
+console.time("mejorSemana");
+mejorSemana(dias100k, 7);
+console.timeEnd("mejorSemana");

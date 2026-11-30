@@ -2,6 +2,7 @@ const ventas = require("./datos");
 const funciones = require("./analitica");
 const { generarVentas } = require("./generador");
 const { clientesRecurrentes, clientesRecurrentesSet, clientesRecurrentesMap } = require("./recurrentes");
+const { mejorSemanaBruta, mejorSemana } = require("./optimizadas");
 
 function comparar(nombre, resultadoCiclo, resultadoMetodo) {
   const estado = resultadoCiclo === resultadoMetodo ? "OK" : "DIFERENTE";
@@ -64,4 +65,14 @@ for (const caso of conjuntos) {
   const cantidad = original === "" ? 0 : original.split(",").length;
   console.log(`original vs Set: ${original === conSet ? "OK" : "DIFERENTE"} (${cantidad} clientes)`);
   console.log(`original vs Map: ${original === conMap ? "OK" : "DIFERENTE"} (${cantidad} clientes)`);
+}
+
+// Mejor semana: bruta vs ventana deslizante
+const septiembre = [320,410,280,390,510,620,700,300,290,450,480,530,610,680,350,330,420,470,560,640,710,380,360,440,500,590,650,720,400,370];
+const azarDias = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000) + 100);
+
+for (const [etiqueta, dias] of [["septiembre", septiembre], ["100.000 días", azarDias]]) {
+  const a = mejorSemanaBruta(dias, 7);
+  const b = mejorSemana(dias, 7);
+  comparar(`mejorSemana (${etiqueta})`, `${a.inicio}/${a.total}`, `${b.inicio}/${b.total}`);
 }
